@@ -34,7 +34,13 @@ shots = {
   "arm":   ((0.75, -0.95, 1.45), (0.36, 0, 1.32), 900, 900, 50),
   "back":  ((-0.25, 1.3, 1.45), (0, 0, 1.30), 900, 1000, 50),
   "legs":  ((0.4, -1.6, 0.6), (0, 0, 0.55), 900, 1000, 50),
+  "full":  ((1.4, -4.2, 1.2), (0, 0, 0.98), 900, 1300, 50),
+  "head":  ((0.25, -0.75, 1.80), (0, -0.03, 1.74), 900, 900, 60),
+  "hand":  ((0.80, -0.62, 1.32), (0.55, -0.22, 1.13), 900, 900, 60),
 }
+only = os.environ.get("SHOTS")
+if only:
+    shots = {k: v for k, v in shots.items() if k in only.split(",")}
 for name, (loc, look, rx, ry, lens) in shots.items():
     cam.location = loc; tgt.location = look; cam.data.lens = lens
     sc.render.resolution_x = rx; sc.render.resolution_y = ry

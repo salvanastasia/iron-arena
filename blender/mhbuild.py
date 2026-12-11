@@ -17,7 +17,7 @@ MH = os.path.join(ROOT, "third_party", "makehuman")
 
 # ---------------------------------------------------------------- OBJ + target
 class MHData:
-    def __init__(self, targets):
+    def __init__(self, targets, hand_cap=0.9):
         self.V, self.VT, self.faces = [], [], []   # faces: (group, [v], [vt])
         group = None
         for line in open(os.path.join(MH, "base.obj")):
@@ -34,14 +34,28 @@ class MHData:
                     vs.append(int(p[0]) - 1)
                     ts.append(int(p[1]) - 1 if len(p) > 1 and p[1] else -1)
                 self.faces.append((group, vs, ts))
+        # mani e dita: i target di massa non vanno spinti oltre hand_cap,
+        # altrimenti le dita diventano gonfie
+        wj = json.load(open(os.path.join(MH, "rig", "weights.game_engine.json")))["weights"]
+        hand_w = {}
+        for bone, pairs in wj.items():
+            if bone.startswith(("hand_", "thumb_", "index_", "middle_", "ring_", "pinky_")):
+                for i, ww in pairs:
+                    hand_w[i] = hand_w.get(i, 0) + ww
         for name, w in targets:
             path = os.path.join(MH, "targets", name + ".target.gz")
+            mass = "muscle" in name or "weight" in name
             for line in gzip.open(path, "rt"):
                 p = line.split()
                 if len(p) != 4 or p[0].startswith("#"):
                     continue
-                v = self.V[int(p[0])]
-                v[0] += w * float(p[1]); v[1] += w * float(p[2]); v[2] += w * float(p[3])
+                i = int(p[0])
+                ww = w
+                if mass and w > hand_cap and i in hand_w:
+                    k = min(1.0, hand_w[i])
+                    ww = w * (1 - k) + hand_cap * k
+                v = self.V[i]
+                v[0] += ww * float(p[1]); v[1] += ww * float(p[2]); v[2] += ww * float(p[3])
         # conversione in coordinate Blender
         self.B = [Vector((x * 0.1, -z * 0.1, y * 0.1)) for x, y, z in self.V]
         body_idx = {i for g, vs, _ in self.faces if g == "body" for i in vs}
@@ -51,6 +65,24 @@ class MHData:
         self.groups = {}
         for g, vs, _ in self.faces:
             self.groups.setdefault(g, set()).update(vs)
+
+    def reshape(self, waist=0.0, chest=0.0, depth=0.5):
+        """Allarga il busto (vita/addome e torace) senza toccare le braccia.
+        waist/chest: aumento relativo della larghezza; depth: quota applicata
+        anche allo spessore avanti-dietro."""
+        import math as _m
+        pel = self.group_center("joint-pelvis"); clav = self.group_center("joint-l-clavicle")
+        sp1 = self.group_center("joint-spine-1")
+        cy = (self.group_center("joint-spine-3").y + pel.y) / 2
+        for v in self.B:
+            ax = abs(v.x)
+            arm_m = 1 - min(1, max(0, (ax - 0.19) / 0.08))          # 0 sulle braccia
+            zw = _m.exp(-((v.z - (pel.z + 0.16)) / 0.13) ** 2)        # vita/addome
+            zc = _m.exp(-((v.z - sp1.z) / 0.10) ** 2)                 # torace
+            k = (waist * zw + chest * zc) * arm_m
+            if k:
+                v.x *= 1 + k
+                v.y = cy + (v.y - cy) * (1 + k * depth)
 
     def group_center(self, g):
         idx = self.groups[g]
@@ -173,7 +205,9 @@ def push_out(obj, dist):
 def build(config_path):
     cfg = json.load(open(config_path))
     name = cfg["name"]
-    data = MHData(cfg["targets"])
+    data = MHData(cfg["targets"], cfg.get("hand_cap", 0.9))
+    if cfg.get("reshape"):
+        data.reshape(**cfg["reshape"])
     weights = json.load(open(os.path.join(MH, "rig", "weights.game_engine.json")))["weights"]
     arm = build_armature(data, name)
     col = cfg["colors"]
@@ -238,6 +272,10 @@ def build(config_path):
         hair.data.materials.append(material(name + "_hairmat", srgb(col["hair"]), rough=0.6, sheen=0.6))
         sol = hair.modifiers.new("Solidify", "SOLIDIFY"); sol.thickness = hair_cfg.get("thickness", 0.008); sol.offset = 1
         attach(hair, arm)
+
+    if cfg.get("outfit"):
+        import clothes
+        clothes.build_outfit(data, weights, arm, name, cfg)
 
     attach(body, arm)
     for o in [o for o in bpy.context.scene.objects if o.type == "MESH" and o.parent == arm]:

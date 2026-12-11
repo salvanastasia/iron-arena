@@ -1,0 +1,38 @@
+name: iOS build
+
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build for iOS Simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project IronArena.xcodeproj -scheme IronArena \
+            -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug CODE_SIGNING_ALLOWED=NO build | tail -n 80
+      - name: Commit generated Xcode project
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "iron-arena-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add ios/IronArena.xcodeproj ios/IronArena/Info.plist
+          if ! git diff --cached --quiet; then
+            git commit -m "CI: aggiorna progetto Xcode generato [skip ci]"
+            git push
+          fi

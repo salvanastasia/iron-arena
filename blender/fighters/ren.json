@@ -8,11 +8,11 @@
     ],
     [
       "universal-male-young-maxmuscle-averageweight",
-      1.5
+      1.8
     ],
     [
       "universal-male-young-maxmuscle-maxweight",
-      0.35
+      0.5
     ],
     [
       "height-male-young-maxmuscle-averageweight-maxheight",
@@ -26,22 +26,58 @@
   "colors": {
     "skin": "#b07a55",
     "eyes": "#2a1c14",
-    "hair": "#cfcac2",
+    "hair": "#8d97a5",
     "pants": "#1d1f24"
   },
-  "pants": {
-    "bottom": 0.045,
-    "top": 0.62,
-    "loose": 0.01,
-    "flare": 0.035
-  },
   "hair": {
-    "volume": 0.004,
-    "thickness": 0.01
+    "volume": 0.003,
+    "thickness": 0.006,
+    "forehead": 0.065
   },
   "sculpt": {
-    "mass": 1.8,
-    "groove": 1.4,
-    "veins": 1.4
+    "mass": 2.3,
+    "groove": 1.5,
+    "veins": 1.8
+  },
+  "reshape": {
+    "waist": 0.16,
+    "chest": 0.06,
+    "depth": 0.45
+  },
+  "outfit": {
+    "colors": {
+      "jacket": "#121214",
+      "trim": "#e8e6e0",
+      "pants_a": "#151517",
+      "pants_b": "#e6e4de",
+      "gold": "#c99a3b",
+      "steel": "#b8bcc2",
+      "accent": "#9c1418",
+      "glove": "#121212",
+      "hair": "#a7b2c0"
+    },
+    "jacket": {
+      "hem": -0.03,
+      "sleeve": 0.55,
+      "open_bottom": 0.08,
+      "open_top": 0.11,
+      "loose": 0.013,
+      "trim": 0.024
+    },
+    "pants": {
+      "bottom": 0.05,
+      "top": 0.6,
+      "loose": 0.014,
+      "flare": 0.05,
+      "motif_height": 0.2
+    },
+    "gauntlets": {
+      "start": 0.42
+    },
+    "sandals": true,
+    "hair": {
+      "drop": 0.1,
+      "seed": 11
+    }
   }
 }

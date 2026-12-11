@@ -72,9 +72,9 @@ FRONT = [
     ("inguine_r",          [(-0.58, 0.10), (-0.38, 0.0), (-0.16, -0.13)],  0.010, -0.0065),
 ]
 # dentato anteriore: "dita" oblique sul fianco
-for k, z in enumerate((0.47, 0.54, 0.61, 0.68)):
+for k, z in enumerate((0.44, 0.51, 0.58)):
     for s in (1, -1):
-        FRONT.append((f"dentato_{k}_{s}", [(s * 0.66, z - 0.03), (s * 0.80, z + 0.03)], 0.006, -0.004))
+        FRONT.append((f"dentato_{k}_{s}", [(s * 0.74, z - 0.025), (s * 0.86, z + 0.02)], 0.006, -0.004))
 
 # masse (blob ellittici): centro (X,Z), raggi (X,Z), altezza
 FRONT_MASS = [
@@ -146,7 +146,8 @@ CALF_MASS = [
 # vene: (t, theta) su braccio e avambraccio. altezza e larghezza in metri
 VEINS_UPPER = [
     ("cefalica",   [(0.20, 70), (0.45, 62), (0.70, 52), (0.98, 45)]),
-    ("bicipite_v", [(0.32, 8), (0.50, -2), (0.66, 10), (0.86, 2)]),
+    ("bicipite_v", [(0.30, 8), (0.50, -2), (0.66, 10), (0.88, 2)]),
+    ("bicipite_v2", [(0.45, -30), (0.62, -22), (0.80, -35)]),
     ("basilica_s", [(0.55, -70), (0.80, -60), (0.98, -55)]),
 ]
 VEINS_FORE = [
@@ -155,6 +156,13 @@ VEINS_FORE = [
     ("basilica",     [(0.15, -60), (0.45, -70), (0.80, -85), (0.98, -95)]),
     ("mediana_av",   [(0.10, -5), (0.40, -15), (0.70, -10), (0.95, -20)]),
     ("dorsale_av",   [(0.35, 120), (0.65, 110), (0.95, 100)]),
+    ("ramo_av",      [(0.30, 32), (0.50, 5), (0.75, -12)]),
+]
+# dorso della mano: t dal polso (0) alle nocche (1); theta 180 = dorso
+VEINS_HAND = [
+    ("mano_1", [(0.0, 150), (0.45, 165), (0.95, 175)]),
+    ("mano_2", [(0.05, 195), (0.40, 185), (0.90, 200)]),
+    ("mano_3", [(0.30, 165), (0.45, 185), (0.60, 210)]),
 ]
 
 
@@ -205,7 +213,7 @@ def _limb_features(disp, P, mask, head, tail, side, lat_up, lines, masses, veins
         Q = np.stack([t * L, unwrap(th0) * math.pi / 180 * Rm + wig], 1)
         pp = [(pt * L, ((pth - th0 + 180) % 360 - 180) * math.pi / 180 * Rm) for pt, pth in pts]
         d, al = poly_dist(Q, pp)
-        disp += mask * vein_h * scale * gauss(d, 0.0022 * scale) * taper(al, 0.08)
+        disp += mask * vein_h * scale * gauss(d, 0.0026 * scale) * taper(al, 0.08)
 
 
 def sculpt_body(body, data, arm, level=2, strength=1.0, veins=1.0, mass=1.0, groove=1.0):
@@ -276,6 +284,9 @@ def sculpt_body(body, data, arm, level=2, strength=1.0, veins=1.0, mass=1.0, gro
                        UPPERARM, UPPERARM_MASS, VEINS_UPPER, scale, vh, mass, groove)
         _limb_features(disp, P, W[f"lowerarm_{side}"], el, hd, s, True,
                        FOREARM, FOREARM_MASS, VEINS_FORE, scale, vh, mass, groove)
+        h3 = np.array(g(f"joint-{side}-hand-3")) if f"joint-{side}-hand-3" in data.groups else hd + (hd - el) * 0.4
+        _limb_features(disp, P, W[f"hand_{side}"], hd, h3, s, True,
+                       [], [], VEINS_HAND, scale, vh * 0.8, mass, groove)
         _limb_features(disp, P, W[f"thigh_{side}"], hip, kn, s, False,
                        THIGH, THIGH_MASS, [], scale, 0, mass, groove)
         _limb_features(disp, P, W[f"calf_{side}"], kn, an, s, False,
