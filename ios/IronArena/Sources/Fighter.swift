@@ -68,6 +68,7 @@ final class Fighter {
             model = entity
             root.addChild(entity)
             loadClips(for: entity)
+            Self.fixHairMaterials(in: entity)
         } else {
             // segnaposto finche' il modello non e' esportato
             let body = ModelEntity(mesh: .generateBox(width: 0.45, height: 1.8, depth: 0.3, cornerRadius: 0.12),
@@ -75,6 +76,23 @@ final class Fighter {
             body.position.y = 0.9
             root.addChild(body)
             model = body
+        }
+    }
+
+    /// Le ciocche (hair cards) devono essere visibili da entrambi i lati e usare
+    /// l'alpha della texture come ritaglio netto.
+    private static func fixHairMaterials(in entity: Entity) {
+        if entity.name.lowercased().contains("hair"), var model = entity.components[ModelComponent.self] {
+            model.materials = model.materials.map { material in
+                guard var pbr = material as? PhysicallyBasedMaterial else { return material }
+                pbr.faceCulling = .none
+                pbr.opacityThreshold = 0.5
+                return pbr
+            }
+            entity.components.set(model)
+        }
+        for child in entity.children {
+            fixHairMaterials(in: child)
         }
     }
 

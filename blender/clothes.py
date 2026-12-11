@@ -137,7 +137,7 @@ def jacket(data, weights, vw, arm, name, cfg, colors):
     base = np.asarray(colors["jacket"]) * (1 + 0.6 * tp.damask(P))[..., None]   # damascato tono su tono
     rgb = tp.mix(base, colors["trim"], trim) * tp.weave(P)[..., None]
     img = tp.to_image(name + "_jacket_col", rgb)
-    obj.data.materials.append(tp.textured_material(name + "_jacket_mat", img, rough=0.88, sheen=0.5))
+    obj.data.materials.append(tp.textured_material(name + "_jacket_mat", img, rough=0.9, sheen=0.12))
     solidify(obj, 0.005)
     return obj
 
@@ -167,7 +167,7 @@ def pants(data, weights, arm, name, cfg, colors):
     # motivo a schegge sulla parte bassa della gamba scura
     ang = np.arctan2(y, x + 0.11)
     saw = np.abs(((ang * 4.0 / np.pi) % 2) - 1)               # dente di sega
-    edge = cfg.get("motif_height", 0.22) * H + 0.075 * H * saw ** 1.5
+    edge = cfg.get("motif_height", 0.22) * H + 0.11 * H * saw ** 1.5
     d = z - edge
     light_part = tp.smoothstep(0.003, -0.003, d)               # sotto la linea: chiaro
     gold = (tp.smoothstep(-0.012, -0.008, d) * tp.smoothstep(0.004, 0.0, d))
@@ -175,7 +175,7 @@ def pants(data, weights, arm, name, cfg, colors):
     col_a = tp.mix(col_a, colors["gold"], gold)
     rgb = tp.mix(colors["pants_b"], col_a, a_leg) * tp.weave(P)[..., None]
     img = tp.to_image(name + "_pants_col", rgb)
-    obj.data.materials.append(tp.textured_material(name + "_pants_mat", img, rough=0.9, sheen=0.45))
+    obj.data.materials.append(tp.textured_material(name + "_pants_mat", img, rough=0.9, sheen=0.12))
     solidify(obj, 0.004)
     return obj
 
@@ -273,7 +273,7 @@ def layered_hair(data, arm, name, cfg, mat):
         # frangia: dalla riga verso i lati della fronte
         for k in range(10):
             az0 = side * (3 + k * 2.2); az1 = side * (18 + k * 6)
-            strands.append((az0, 74 - k * 2, az1, rnd.uniform(-10, 8), 0.0, rnd.uniform(0.05, 0.065)))
+            strands.append((az0, 74 - k * 2, az1, rnd.uniform(22, 34), 0.0, rnd.uniform(0.05, 0.065)))
         # lati: fino alla mascella / collo
         for k in range(13):
             az0 = side * (10 + k * 6); az1 = side * (62 + k * 5.5)
@@ -300,7 +300,7 @@ def layered_hair(data, arm, name, cfg, mat):
             u = min(1.0, t / 0.75)
             az = az0 + (az1 - az0) * (1 - (1 - u) ** 2)
             el = el0 + (el1 - el0) * u
-            r = R * (1.05 + 0.10 * u + 0.05 * math.sin(u * math.pi))
+            r = R * (1.03 + 0.05 * u + 0.03 * math.sin(u * math.pi))
             p = sph(az, el, r)
             if t > 0.75:
                 k = (t - 0.75) / 0.25
@@ -310,7 +310,7 @@ def layered_hair(data, arm, name, cfg, mat):
         # piu' "card" sovrapposte per ciocca, ruotate e sfalsate: danno volume
         for layer in range(layers):
             twist = math.radians(rnd.uniform(-28, 28))
-            lift = 0.0025 + layer * 0.004
+            lift = 0.002 + layer * 0.0025
             lat = rnd.uniform(-0.4, 0.4) * w
             ww0 = w * rnd.uniform(0.85, 1.35)
             u0 = rnd.choice((0.0, 0.5))                       # meta' texture diverse

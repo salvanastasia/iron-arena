@@ -67,11 +67,11 @@ def build_clips():
         (24, G)])
     # guardia alta
     clips["guard"] = (True, [
-        (0, pose(hand_l=(0.09, -0.22, 1.66), hand_r=(-0.07, -0.20, 1.64), spine=(14, 0, 2), head=(10, 0, 18),
+        (0, pose(hand_l=(0.10, -0.42, 1.60), hand_r=(-0.06, -0.38, 1.58), spine=(14, 0, 2), head=(10, 0, 18),
                  pelvis=((0, 0.02, -0.10), (0, 0, -25)))),
-        (20, pose(hand_l=(0.09, -0.22, 1.65), hand_r=(-0.07, -0.20, 1.63), spine=(15, 0, 2), head=(10, 0, 18),
+        (20, pose(hand_l=(0.10, -0.42, 1.59), hand_r=(-0.06, -0.38, 1.57), spine=(15, 0, 2), head=(10, 0, 18),
                   pelvis=((0, 0.02, -0.105), (0, 0, -25)))),
-        (40, pose(hand_l=(0.09, -0.22, 1.66), hand_r=(-0.07, -0.20, 1.64), spine=(14, 0, 2), head=(10, 0, 18),
+        (40, pose(hand_l=(0.10, -0.42, 1.60), hand_r=(-0.06, -0.38, 1.58), spine=(14, 0, 2), head=(10, 0, 18),
                   pelvis=((0, 0.02, -0.10), (0, 0, -25))))])
     # diretto di destro (mano dietro), molto rotato
     clips["punch"] = (False, [
@@ -101,11 +101,11 @@ def build_clips():
         (11, G)])
     # parata: piccolo sobbalzo in guardia alta
     clips["block"] = (False, [
-        (0, pose(hand_l=(0.09, -0.22, 1.66), hand_r=(-0.07, -0.20, 1.64), spine=(14, 0, 2), head=(10, 0, 18),
+        (0, pose(hand_l=(0.10, -0.42, 1.60), hand_r=(-0.06, -0.38, 1.58), spine=(14, 0, 2), head=(10, 0, 18),
                  pelvis=((0, 0.02, -0.10), (0, 0, -25)))),
-        (3, pose(hand_l=(0.09, -0.17, 1.66), hand_r=(-0.07, -0.15, 1.64), spine=(8, 0, 2), head=(4, 0, 18),
+        (3, pose(hand_l=(0.10, -0.36, 1.60), hand_r=(-0.06, -0.32, 1.58), spine=(8, 0, 2), head=(4, 0, 18),
                  pelvis=((0, 0.06, -0.11), (0, 0, -25)))),
-        (8, pose(hand_l=(0.09, -0.22, 1.66), hand_r=(-0.07, -0.20, 1.64), spine=(14, 0, 2), head=(10, 0, 18),
+        (8, pose(hand_l=(0.10, -0.42, 1.60), hand_r=(-0.06, -0.38, 1.58), spine=(14, 0, 2), head=(10, 0, 18),
                  pelvis=((0, 0.02, -0.10), (0, 0, -25))))])
     # KO: cade all'indietro e resta a terra
     clips["ko"] = (False, [

@@ -8,7 +8,11 @@
     ],
     [
       "universal-female-young-maxmuscle-minweight",
-      0.8
+      1.0
+    ],
+    [
+      "universal-female-young-maxmuscle-averageweight",
+      0.3
     ],
     [
       "height-female-young-maxmuscle-minweight-maxheight",
@@ -20,19 +24,53 @@
     ]
   ],
   "colors": {
-    "skin": "#e2b598",
+    "skin": "#d9a787",
     "eyes": "#2f5a4a",
-    "hair": "#2a1610",
-    "pants": "#0f6b6b"
-  },
-  "pants": {
-    "bottom": 0.4,
-    "top": 0.62,
-    "loose": 0.003,
-    "flare": 0.0
+    "hair": "#2a1610"
   },
   "hair": {
-    "volume": 0.006,
-    "thickness": 0.016
+    "volume": 0.003,
+    "thickness": 0.006,
+    "forehead": 0.06
+  },
+  "sculpt": {
+    "mass": 1.1,
+    "groove": 1.0,
+    "veins": 0.5
+  },
+  "outfit": {
+    "colors": {
+      "jacket": "#0d3b3d",
+      "trim": "#d8f0ec",
+      "pants_a": "#0d3b3d",
+      "pants_b": "#0f5e5c",
+      "gold": "#d4dee0",
+      "steel": "#e8e4dc",
+      "accent": "#0f7f7a",
+      "glove": "#e8e4dc",
+      "hair": "#3a2418"
+    },
+    "jacket": {
+      "hem": 0.3,
+      "sleeve": 0.0,
+      "open_bottom": -0.5,
+      "open_top": -0.5,
+      "loose": 0.004,
+      "trim": 0.015
+    },
+    "pants": {
+      "bottom": 0.42,
+      "top": 0.58,
+      "loose": 0.006,
+      "flare": 0.01,
+      "motif_height": 0.44
+    },
+    "gauntlets": {
+      "start": 0.72
+    },
+    "hair": {
+      "drop": 0.26,
+      "seed": 5
+    }
   }
 }
