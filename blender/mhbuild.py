@@ -51,7 +51,7 @@ class MHData:
                     continue
                 i = int(p[0])
                 ww = w
-                if mass and w > hand_cap and i in hand_w:
+                if mass and i in hand_w and w > hand_cap:
                     k = min(1.0, hand_w[i])
                     ww = w * (1 - k) + hand_cap * k
                 v = self.V[i]
@@ -215,16 +215,31 @@ def build(config_path):
     body = make_part(data, name + "_body", {"body"}, weights=weights)
     body.data.materials.append(material(name + "_skin", srgb(col["skin"]), rough=0.48, sss=0.12))
 
-    # occhi: sclera + iride in base alla direzione della faccia
+    # occhi: texture dipinta (sclera, iride con fibre radiali, anello scuro, pupilla) + riflesso
+    import texpaint as tp
+    import numpy as np
+    iris_col = np.asarray(srgb(col.get("eyes", "#3b2a1e")))
     for side in ("l", "r"):
         eye = make_part(data, f"{name}_eye_{side}", {f"helper-{side}-eye"}, weights=weights)
-        eye.data.materials.append(material(name + "_sclera", srgb("#e9e4dc"), rough=0.15))
-        eye.data.materials.append(material(name + "_iris", srgb(col.get("eyes", "#3b2a1e")), rough=0.1))
         c = sum((v.co for v in eye.data.vertices), Vector()) / len(eye.data.vertices)
-        for p in eye.data.polygons:
-            d = (p.center - c).normalized()
-            if d.y < -0.82:
-                p.material_index = 1
+        P, m = tp.bake_positions(eye, 256)
+        d = P - np.array(c)
+        d /= np.linalg.norm(d, axis=-1, keepdims=True) + 1e-9
+        ang = np.degrees(np.arccos(np.clip(-d[..., 1], -1, 1)))      # 0 = centro dello sguardo (-Y)
+        rot = np.arctan2(d[..., 2], d[..., 0])
+        iris_r, pupil_r = cfg.get("iris_deg", 33), cfg.get("pupil_deg", 12)
+        fibers = 0.85 + 0.15 * np.sin(rot * 40) * np.sin(rot * 13 + ang * 0.3)
+        radial = 0.6 + 0.6 * (ang / iris_r)
+        iris = iris_col[None, None, :] * (fibers * radial)[..., None]
+        sclera = np.array([0.82, 0.78, 0.74]) * (1 - 0.25 * tp.smoothstep(40, 75, ang))[..., None]
+        sclera = sclera + np.array([0.12, -0.03, -0.03]) * tp.smoothstep(55, 85, ang)[..., None]
+        rgb = tp.mix(sclera, iris, tp.smoothstep(iris_r + 2, iris_r - 1, ang))
+        rgb = tp.mix(rgb, iris_col * 0.25, tp.smoothstep(iris_r - 6, iris_r - 1, ang) * tp.smoothstep(iris_r + 2, iris_r - 1, ang))
+        rgb = tp.mix(rgb, np.array([0.01, 0.01, 0.01]), tp.smoothstep(pupil_r + 1.5, pupil_r - 0.5, ang))
+        img = tp.to_image(f"{name}_eye_{side}_col", rgb)
+        mat = tp.textured_material(f"{name}_eye_{side}_mat", img, rough=0.06, sheen=0.0)
+        mat.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 1.0
+        eye.data.materials.append(mat)
         attach(eye, arm)
 
     # ciglia

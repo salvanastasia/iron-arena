@@ -25,14 +25,14 @@
   ],
   "colors": {
     "skin": "#b07a55",
-    "eyes": "#2a1c14",
-    "hair": "#8d97a5",
+    "eyes": "#7a5a3a",
+    "hair": "#6f7a88",
     "pants": "#1d1f24"
   },
   "hair": {
-    "volume": 0.003,
-    "thickness": 0.006,
-    "forehead": 0.065
+    "volume": 0.002,
+    "thickness": 0.004,
+    "forehead": 0.07
   },
   "sculpt": {
     "mass": 2.3,
@@ -76,8 +76,13 @@
     },
     "sandals": true,
     "hair": {
-      "drop": 0.1,
-      "seed": 11
+      "style": "spiky",
+      "seed": 21,
+      "lift": 1.0,
+      "length": 1.0
     }
-  }
+  },
+  "hand_cap": 0.25,
+  "iris_deg": 27,
+  "pupil_deg": 9
 }

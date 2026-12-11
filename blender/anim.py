@@ -85,13 +85,13 @@ def build_clips():
     # calcio frontale/circolare con la gamba dietro
     clips["kick"] = (False, [
         (0, G),
-        (5, pose(foot_r=(-0.06, -0.10, 0.55), pelvis=((0, 0.03, -0.03), (-8, 0, -10)), spine=(-6, 0, 4),
+        (5, pose(foot_r=(-0.06, -0.10, 0.55), pelvis=((0, 0.02, -0.03), (-4, 0, -10)), spine=(3, 0, 4),
                  hand_r=(-0.12, -0.15, 1.38))),
-        (9, pose(foot_r=(0.02, -0.90, 1.05), pelvis=((0, 0.06, 0.0), (-25, 0, 15)), spine=(-14, 0, -8),
+        (9, pose(foot_r=(0.02, -0.88, 0.98), pelvis=((0, 0.04, 0.0), (-11, 0, 15)), spine=(6, 0, -8),
                  hand_r=(-0.28, 0.05, 1.20), hand_l=(0.16, -0.30, 1.50), head=(4, 0, 0))),
-        (12, pose(foot_r=(0.02, -0.88, 1.03), pelvis=((0, 0.06, 0.0), (-25, 0, 15)), spine=(-14, 0, -8),
+        (12, pose(foot_r=(0.02, -0.86, 0.96), pelvis=((0, 0.04, 0.0), (-11, 0, 15)), spine=(6, 0, -8),
                   hand_r=(-0.28, 0.05, 1.20), hand_l=(0.16, -0.30, 1.50), head=(4, 0, 0))),
-        (16, pose(foot_r=(-0.08, -0.15, 0.50), pelvis=((0, 0.02, -0.04), (-6, 0, -20)), spine=(-4, 0, 2))),
+        (16, pose(foot_r=(-0.08, -0.15, 0.50), pelvis=((0, 0.02, -0.04), (-3, 0, -20)), spine=(3, 0, 2))),
         (21, G)])
     # colpo subito: testa e busto indietro
     clips["hit"] = (False, [

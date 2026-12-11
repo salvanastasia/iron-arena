@@ -21,3 +21,18 @@ con Blender da script a partire dai dati CC0 di MakeHuman.
 pip install bpy
 python blender/sculpt_preview.py -- blender/fighters/ren.json docs/renders
 ```
+
+## Provare l'app su iPhone
+Serve un Mac con Xcode (con il tuo Apple ID in Xcode > Impostazioni > Account) e
+l'iPhone con la Modalita' sviluppatore attiva.
+
+**Da Xcode:** apri `ios/IronArena.xcodeproj`, in *Signing & Capabilities* scegli il tuo
+Team (e, se serve, cambia il Bundle Identifier in qualcosa di unico), seleziona l'iPhone
+in alto e premi Play. Per la Release: Product > Scheme > Edit Scheme > Run > Build Configuration > Release.
+
+**Da terminale:**
+```bash
+./scripts/run_on_iphone.sh "iPhone di Salvatore"
+```
+
+Comandi in gioco: joystick a sinistra (avanti/indietro), PUGNO, CALCIO, GUARDIA (tieni premuto).

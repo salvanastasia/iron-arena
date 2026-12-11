@@ -92,8 +92,8 @@ def jacket(data, weights, vw, arm, name, cfg, colors):
         c = center(d, f); fb = face_bones(vw, f)
         if c.z < hem - 0.05:
             return False
-        bad = sum(fb.get(b, 0) for b in ("neck_01", "head", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r"))
-        if bad > 0.45:
+        good = sum(w for b, w in fb.items() if b.startswith(("spine", "pelvis", "clavicle", "upperarm")))
+        if good < 0.55:                                  # solo busto, spalle e braccio
             return False
         for s in ("l", "r"):
             if fb.get(f"upperarm_{s}", 0) > 0.3 and limb_t(c, sh[s], el[s]) > sleeve + 0.12:
@@ -207,8 +207,7 @@ def gauntlets(data, weights, vw, arm, name, cfg, mats_metal, mat_glove):
 
         def keep_h(d, f, s=s):
             fb = face_bones(vw, f)
-            hand = fb.get(f"hand_{s}", 0) + sum(w for b, w in fb.items() if b.endswith(f"_01_{s}"))
-            return hand > 0.6
+            return fb.get(f"hand_{s}", 0) > 0.6          # senza dita: solo palmo e dorso
         gl = mh.make_part(data, f"{name}_glove_{s}", {"body"}, keep_h, weights)
         inflate(gl, 0.0009)                                    # aderente come pelle
         gl.data.materials.append(mat_glove)
@@ -366,7 +365,104 @@ def build_outfit(data, weights, arm, name, cfg):
         import texpaint as tp
         tip = tuple(min(1, x * 1.35) for x in col["hair"])
         img = tp.hair_strand_texture(name + "_hair_strands", col["hair"], tip)
-        objs.append(layered_hair(data, arm, name, c["hair"], tp.hair_material(name + "_hair_cards", img)))
+        style = spiky_hair if c["hair"].get("style") == "spiky" else layered_hair
+        objs.append(style(data, arm, name, c["hair"], tp.hair_material(name + "_hair_cards", img)))
     for o in objs:
         mh.attach(o, arm)
     return objs
+
+
+# ------------------------------------------------------------------ capelli a punte (verso l'alto)
+def spiky_hair(data, arm, name, cfg, mat):
+    """Punte anime rivolte in alto e indietro, aderenti alla testa.
+    Ogni punta = 3 hair card incrociate a stella, che si assottigliano."""
+    rnd = random.Random(cfg.get("seed", 21))
+    g = data.group_center
+    head_c = g("joint-head"); top = g("joint-head-2")
+    R = (top.z - head_c.z) * 1.0
+    hc = Vector((0, head_c.y + 0.02, top.z - R))
+    lift = cfg.get("lift", 1.0)            # quanto puntano verso l'alto
+    Ls = cfg.get("length", 1.0)
+
+    def sph(az, el, r):
+        a, e = math.radians(az), math.radians(el)
+        return hc + Vector((math.sin(a) * math.cos(e) * r, -math.cos(a) * math.cos(e) * r * 1.08, math.sin(e) * r))
+
+    from mathutils.bvhtree import BVHTree
+    head_faces = [f[1] for f in data.faces if f[0] == "body" and center(data, f).z > head_c.z - 0.08]
+    bvh = BVHTree.FromPolygons([v.copy() for v in data.B], head_faces)
+    sph_raw = sph
+
+    def sph(az, el, r):
+        """Punto sulla superficie vera del cranio, appena sotto la pelle."""
+        p = sph_raw(az, el, r)
+        hit = bvh.ray_cast(hc, (p - hc).normalized())
+        if hit[0] is None:
+            return p
+        return hit[0] - hit[1] * 0.004
+
+    spikes = []    # (radice, direzione, lunghezza, larghezza, curva)
+    flow = Vector((0, 0.75, 0.65)).normalized()           # su e indietro
+    for el, n, L, w in ((86, 6, 0.17, 0.075), (76, 12, 0.18, 0.072), (64, 16, 0.17, 0.07),
+                        (51, 20, 0.15, 0.066), (38, 22, 0.12, 0.06), (25, 22, 0.09, 0.055), (13, 18, 0.07, 0.05)):
+        for k in range(n):
+            az = -180 + (k + rnd.uniform(0.25, 0.75)) * 360 / n
+            if abs(az) < 58 and el < 58:
+                continue
+            if abs(az) < 75 and el < 30:                   # tempie scoperte davanti alle orecchie
+                continue
+            root = sph(az, el, R * 0.96)
+            nrm = (root - hc).normalized()
+            fl = flow * lift
+            if el < 40 and abs(az) > 95:                   # nuca: verso il basso-dietro
+                fl = Vector((0, 0.5, -0.8)).normalized()
+            elif abs(az) > 60:                             # lati: indietro
+                fl = (Vector((math.copysign(0.25, az), 1.0, 0.35))).normalized()
+            tang = (fl - nrm * fl.dot(nrm)).normalized()
+            d = (tang * 0.82 + nrm * cfg.get("stand", 0.42)).normalized()
+            spikes.append((root, d, L * Ls * rnd.uniform(0.8, 1.15), w * rnd.uniform(0.9, 1.15),
+                           -nrm * 0.25 + Vector((0, 0.3, 0))))
+    # ciuffi davanti che salgono e ricadono in avanti
+    for k in range(6):
+        az = -40 + k * 16 + rnd.uniform(-4, 4)
+        root = sph(az, 52 + rnd.uniform(-3, 3), R * 0.96)
+        nrm = (root - hc).normalized()
+        d = (Vector((math.sin(math.radians(az)) * 0.25, -0.2, 1.0)).normalized() * 0.8 + nrm * 0.3).normalized()
+        spikes.append((root, d, 0.14 * Ls * rnd.uniform(0.85, 1.1), 0.065, Vector((0, -0.6, -0.9))))
+    for az in (-16, 7):
+        root = sph(az, 60, R * 0.96)
+        spikes.append((root, Vector((math.sin(math.radians(az)) * 0.2, -0.6, -0.8)).normalized(),
+                       0.11 * Ls, 0.04, Vector((0, -0.2, -0.6))))
+
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    seg = 8
+    for root, d, L, w, bend in spikes:
+        pts = [root + d * L * (i / seg) + bend * (L * i / seg) ** 2 * 1.6 for i in range(seg + 1)]
+        u0 = rnd.choice((0.0, 0.5))
+        for c in range(3):                                   # 3 card a stella
+            ang = math.pi * c / 3 + rnd.uniform(-0.15, 0.15)
+            prev = None
+            for i, p in enumerate(pts):
+                t = i / seg
+                tang = (pts[min(i + 1, seg)] - pts[max(i - 1, 0)]).normalized()
+                ref = Vector((0, 0, 1)) if abs(tang.z) < 0.9 else Vector((1, 0, 0))
+                a1 = tang.cross(ref).normalized(); a2 = tang.cross(a1).normalized()
+                ax = a1 * math.cos(ang) + a2 * math.sin(ang)
+                ww = w * (1 - t) ** 0.9 + 0.002
+                ring = (bm.verts.new(p - ax * ww * 0.5), bm.verts.new(p + ax * ww * 0.5))
+                if prev:
+                    f = bm.faces.new((prev[0][0], prev[0][1], ring[1], ring[0]))
+                    for loop, uv in zip(f.loops, ((u0, 1 - prev[1]), (u0 + 0.5, 1 - prev[1]),
+                                                  (u0 + 0.5, 1 - t), (u0, 1 - t))):
+                        loop[uvl].uv = uv
+                prev = (ring, t)
+    me = bpy.data.meshes.new(name + "_hair")
+    bm.to_mesh(me); bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    obj = mh.link(bpy.data.objects.new(name + "_hair", me))
+    vg = obj.vertex_groups.new(name="head")
+    vg.add(list(range(len(me.vertices))), 1.0, "REPLACE")
+    me.materials.append(mat)
+    return obj

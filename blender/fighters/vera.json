@@ -25,7 +25,7 @@
   ],
   "colors": {
     "skin": "#d9a787",
-    "eyes": "#2f5a4a",
+    "eyes": "#3f7a66",
     "hair": "#2a1610"
   },
   "hair": {
@@ -72,5 +72,8 @@
       "drop": 0.26,
       "seed": 5
     }
-  }
+  },
+  "hand_cap": 0.3,
+  "iris_deg": 27,
+  "pupil_deg": 9
 }
