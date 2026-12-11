@@ -1,0 +1,38 @@
+{
+  "name": "vera",
+  "display_name": "Vera Moretti",
+  "targets": [
+    [
+      "caucasian-female-young",
+      1.0
+    ],
+    [
+      "universal-female-young-maxmuscle-minweight",
+      0.8
+    ],
+    [
+      "height-female-young-maxmuscle-minweight-maxheight",
+      0.5
+    ],
+    [
+      "prop-female-young-maxmuscle-minweight-idealproportions",
+      1.0
+    ]
+  ],
+  "colors": {
+    "skin": "#e2b598",
+    "eyes": "#2f5a4a",
+    "hair": "#2a1610",
+    "pants": "#0f6b6b"
+  },
+  "pants": {
+    "bottom": 0.4,
+    "top": 0.62,
+    "loose": 0.003,
+    "flare": 0.0
+  },
+  "hair": {
+    "volume": 0.006,
+    "thickness": 0.016
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "name": "ren",
+  "display_name": "Ren Kurogane",
+  "targets": [
+    [
+      "asian-male-young",
+      1.0
+    ],
+    [
+      "universal-male-young-maxmuscle-averageweight",
+      1.5
+    ],
+    [
+      "universal-male-young-maxmuscle-maxweight",
+      0.35
+    ],
+    [
+      "height-male-young-maxmuscle-averageweight-maxheight",
+      0.35
+    ],
+    [
+      "prop-male-young-maxmuscle-averageweight-idealproportions",
+      1.0
+    ]
+  ],
+  "colors": {
+    "skin": "#b07a55",
+    "eyes": "#2a1c14",
+    "hair": "#cfcac2",
+    "pants": "#1d1f24"
+  },
+  "pants": {
+    "bottom": 0.045,
+    "top": 0.62,
+    "loose": 0.01,
+    "flare": 0.035
+  },
+  "hair": {
+    "volume": 0.004,
+    "thickness": 0.01
+  },
+  "sculpt": {
+    "mass": 1.8,
+    "groove": 1.4,
+    "veins": 1.4
+  }
+}
